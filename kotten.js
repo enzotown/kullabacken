@@ -1,56 +1,107 @@
-/* Kotten – Skolappars maskot, ritad i canvas.
-   Källa: inline-SVG på https://www.skolappar.com (viewBox 0 0 120 120).
-   Fjällen (49 st) ligger i en klippt grupp i originalet. Klippet är kroppsformen och måste
-   följa med vid varje fjäll, annars sticker de ut runt figuren och då ser hon rufsig ut.
-   Använd: KOTTEN.draw(ctx, cx, cy, size, {wave: 0..1})
-           KOTTEN.drawAtFeet(ctx, x, y, width, {wave})   // fötterna på (x, y)
-*/
+/* Kotten – Skolappar's mascot, the official picture (https://www.skolappar.org/kotten/).
+   The SVG files live in this app's own kotten/ folder (never fetched from the web);
+   default kotten/hej-utan.svg. viewBox 0 0 120 120: body centre (60, 60), feet on y = 112.
+   Use: KOTTEN.draw(ctx, cx, cy, size, {mood})        // size = width = height of the 120 box
+        KOTTEN.drawAtFeet(ctx, x, y, width, {mood})   // feet on (x, y)
+   mood (optional): hej, vantar, granskar, godkand, jublar, gillar, forsok, sover, each also
+   with -utan (no sign). Its file must be in kotten/ too; until it has loaded, or when it is
+   missing, the default is drawn. wave is accepted and ignored (the picture has no arm to move).
+   Calls made before the picture has loaded are drawn once it has (with the transform and
+   alpha they had), so a canvas drawn only once still gets Kotten. */
 (function () {
   'use strict';
-  var OPS = [{"t":"e","cx":46.0,"cy":112.0,"rx":9.0,"ry":4.5,"f":"#d9b07a"},{"t":"e","cx":74.0,"cy":112.0,"rx":9.0,"ry":4.5,"f":"#d9b07a"},{"t":"p","d":"M22 84 q-8 4 -9 12","f":"none","s":"#d9b07a","w":"5","cap":"round","join":null,"g":null},{"t":"p","d":"M98 80 q10 -6 10 -18","f":"none","s":"#d9b07a","w":"5","cap":"round","join":null,"g":"kotten-wave"},{"t":"p","d":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z","f":"#9c6434","s":null,"w":null,"cap":null,"join":null,"g":null},{"t":"p","d":"M-4 96 Q6 115 16 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M14 96 Q24 115 34 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M32 96 Q42 115 52 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M50 96 Q60 115 70 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M68 96 Q78 115 88 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M86 96 Q96 115 106 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M104 96 Q114 115 124 96 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M5 82 Q15 101 25 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M23 82 Q33 101 43 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M41 82 Q51 101 61 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M59 82 Q69 101 79 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M77 82 Q87 101 97 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M95 82 Q105 101 115 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M113 82 Q123 101 133 82 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M-4 68 Q6 87 16 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M14 68 Q24 87 34 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M32 68 Q42 87 52 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M50 68 Q60 87 70 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M68 68 Q78 87 88 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M86 68 Q96 87 106 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M104 68 Q114 87 124 68 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M5 54 Q15 73 25 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M23 54 Q33 73 43 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M41 54 Q51 73 61 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M59 54 Q69 73 79 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M77 54 Q87 73 97 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M95 54 Q105 73 115 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M113 54 Q123 73 133 54 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M-4 40 Q6 59 16 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M14 40 Q24 59 34 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M32 40 Q42 59 52 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M50 40 Q60 59 70 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M68 40 Q78 59 88 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M86 40 Q96 59 106 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M104 40 Q114 59 124 40 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M5 26 Q15 45 25 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M23 26 Q33 45 43 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M41 26 Q51 45 61 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M59 26 Q69 45 79 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M77 26 Q87 45 97 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M95 26 Q105 45 115 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M113 26 Q123 45 133 26 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M-4 12 Q6 31 16 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M14 12 Q24 31 34 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M32 12 Q42 31 52 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M50 12 Q60 31 70 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M68 12 Q78 31 88 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M86 12 Q96 31 106 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M104 12 Q114 31 124 12 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null,"cd":"M60 7 C78 19 102 46 102 72 C102 98 82 112 60 112 C38 112 18 98 18 72 C18 46 42 19 60 7 Z"},{"t":"p","d":"M60 45 C83 45 93 60 93 75 C93 93 78 102 60 102 C42 102 27 93 27 75 C27 60 37 45 60 45 Z","f":"#e6bb85","s":null,"w":null,"cap":null,"join":null,"g":null},{"t":"p","d":"M32 38 Q42 57 52 38 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null},{"t":"p","d":"M50 38 Q60 57 70 38 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null},{"t":"p","d":"M68 38 Q78 57 88 38 Z","f":"#b47a44","s":"#6b3f1c","w":"1.6","cap":null,"join":"round","g":null},{"t":"e","cx":45.0,"cy":71.0,"rx":12.5,"ry":13.5,"f":"#fff"},{"t":"e","cx":45.0,"cy":71.0,"rx":9.6,"ry":11.0,"f":"#74bf52"},{"t":"e","cx":45.0,"cy":71.0,"rx":5.2,"ry":9.0,"f":"#1c1408"},{"t":"c","cx":41.4,"cy":66.4,"r":3.0,"f":"#fff"},{"t":"c","cx":48.2,"cy":75.2,"r":1.6,"f":"#fff"},{"t":"p","d":"M29 62 L32.5 66 Q45 52 57.5 66","f":"none","s":"#1c1408","w":"2.2","cap":"round","join":"round","g":null},{"t":"e","cx":75.0,"cy":71.0,"rx":12.5,"ry":13.5,"f":"#fff"},{"t":"e","cx":75.0,"cy":71.0,"rx":9.6,"ry":11.0,"f":"#74bf52"},{"t":"e","cx":75.0,"cy":71.0,"rx":5.2,"ry":9.0,"f":"#1c1408"},{"t":"c","cx":71.4,"cy":66.4,"r":3.0,"f":"#fff"},{"t":"c","cx":78.2,"cy":75.2,"r":1.6,"f":"#fff"},{"t":"p","d":"M62.5 66 Q75 52 87.5 66 L91 62","f":"none","s":"#1c1408","w":"2.2","cap":"round","join":"round","g":null},{"t":"p","d":"M57 81.5 h6 l-3 3.4 z","f":"#d9657a","s":null,"w":null,"cap":null,"join":null,"g":null},{"t":"p","d":"M53 87 q3.5 4.5 7 0 q3.5 4.5 7 0","f":"none","s":"#1c1408","w":"2","cap":"round","join":null,"g":null},{"t":"e","cx":33.0,"cy":86.0,"rx":5.0,"ry":3.0,"f":"#ef6f6f"},{"t":"e","cx":87.0,"cy":86.0,"rx":5.0,"ry":3.0,"f":"#ef6f6f"}];
-  var PC = {};
-  function path(d) { var p = PC[d]; if (!p) { p = new Path2D(d); PC[d] = p; } return p; }
+  var MOODS = ['hej', 'vantar', 'granskar', 'godkand', 'jublar', 'gillar', 'forsok', 'sover'];
+  var DEFAULT = 'hej-utan';
+  var base = 'kotten/';
+  try {
+    var me = document.currentScript && document.currentScript.src;
+    if (me) base = new URL('kotten/', me).href;
+  } catch (e) { /* keep the relative folder */ }
 
-  function draw(ctx, cx, cy, size, opt) {
-    opt = opt || {};
-    var s = size / 120, wave = opt.wave || 0;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(s, s);
-    ctx.translate(-60, -60);
-    for (var i = 0; i < OPS.length; i++) {
-      var o = OPS[i];
-      ctx.save();
-      if (o.cd) ctx.clip(path(o.cd));
-      if (o.g === 'kotten-wave' && wave) {
-        ctx.translate(98, 81); ctx.rotate(wave * 0.45); ctx.translate(-98, -81);
-      }
-      if (o.t === 'p') {
-        var p = path(o.d);
-        if (o.f && o.f !== 'none') { ctx.fillStyle = o.f; ctx.fill(p); }
-        if (o.s && o.s !== 'none') {
-          ctx.strokeStyle = o.s; ctx.lineWidth = parseFloat(o.w || 1);
-          ctx.lineCap = o.cap || 'butt'; ctx.lineJoin = o.join || 'miter';
-          ctx.stroke(p);
-        }
-      } else if (o.t === 'e') {
-        ctx.beginPath(); ctx.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = o.f || '#000'; ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.arc(o.cx, o.cy, o.r, 0, Math.PI * 2);
-        ctx.fillStyle = o.f || '#000'; ctx.fill();
-      }
-      ctx.restore();
+  var pics = {};
+  var waiting = [];
+
+  /* Only the newest frame's calls per canvas: an app that redraws every frame must not get
+     a pile of old positions at once. */
+  function replay() {
+    var w = waiting, last = new Map(); waiting = [];
+    for (var i = 0; i < w.length; i++) last.set(w[i].ctx, Math.max(last.get(w[i].ctx) || 0, w[i].t));
+    for (var j = 0; j < w.length; j++) {
+      var c = w[j], ctx = c.ctx;
+      if (c.t < last.get(ctx) - 30) continue;
+      try {
+        ctx.save();
+        ctx.setTransform(c.m); ctx.globalAlpha = c.a;
+        put(ctx, c.cx, c.cy, c.size, c.opt);
+        ctx.restore();
+      } catch (e) { /* the canvas may be gone */ }
     }
-    ctx.restore();
   }
 
-  /* Figuren är 105 enheter hög (7..112) och 120 bred; fötterna sitter på y=112.
-     drawAtFeet placerar dem på (x, y) med given bredd i px. */
+  /* Some browsers cannot draw an SVG without width/height on a canvas. Then the same file is
+     read again with a size added and drawn from a blob. */
+  function sized(p) {
+    if (p.retried || typeof fetch !== 'function') { p.broken = true; return; }
+    p.retried = true; p.ready = false;
+    fetch(p.url).then(function (r) { return r.text(); }).then(function (t) {
+      t = t.replace(/<svg\b/, '<svg width="240" height="240"');
+      var img = new Image();
+      img.onload = function () { p.img = img; p.ready = true; replay(); };
+      img.onerror = function () { p.broken = true; };
+      img.src = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
+    }).catch(function () { p.broken = true; });
+  }
+
+  function load(name) {
+    var p = pics[name];
+    if (p) return p;
+    p = pics[name] = { url: base + name + '.svg', img: new Image(), ready: false, broken: false };
+    p.img.decoding = 'async';
+    p.img.onload = function () { p.ready = true; if (name === DEFAULT) replay(); };
+    p.img.onerror = function () { p.broken = true; };
+    p.img.src = p.url;
+    return p;
+  }
+
+  function pick(mood) {
+    if (mood && typeof mood === 'string') {
+      var m = mood.replace(/-utan$/, '');
+      if (MOODS.indexOf(m) >= 0 && mood !== DEFAULT) {
+        var p = load(mood);
+        if (p.ready) return p;
+      }
+    }
+    return load(DEFAULT);
+  }
+
+  function put(ctx, cx, cy, size, opt) {
+    var p = pick(opt && opt.mood);
+    if (!p.ready) return false;
+    try {
+      ctx.drawImage(p.img, cx - size / 2, cy - size / 2, size, size);
+      return true;
+    } catch (e) {
+      sized(p);
+      return false;
+    }
+  }
+
+  function draw(ctx, cx, cy, size, opt) {
+    if (!(size > 0)) return;
+    if (put(ctx, cx, cy, size, opt)) return;
+    if (!ctx.getTransform) return;
+    if (waiting.length >= 200) waiting.splice(0, 100);
+    waiting.push({ ctx: ctx, cx: cx, cy: cy, size: size, opt: opt, m: ctx.getTransform(),
+      a: ctx.globalAlpha, t: Date.now() });
+  }
+
+  /* The figure is 105 units tall (7..112) in a 120 box; the feet are on y = 112.
+     drawAtFeet puts them on (x, y) with the given width in px. */
   function drawAtFeet(ctx, x, y, width, opt) {
     var s = width / 120;
     draw(ctx, x, y - (112 - 60) * s, width, opt);
   }
 
-  window.KOTTEN = { draw: draw, drawAtFeet: drawAtFeet, ops: OPS };
+  load(DEFAULT);
+  window.KOTTEN = { draw: draw, drawAtFeet: drawAtFeet, preload: load };
 })();

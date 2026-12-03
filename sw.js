@@ -1,6 +1,6 @@
 // Offline-cache: appen fungerar efter första besöket, även utan nät.
-const CACHE = 'marre-kullabacken-v8';
-const ASSETS = ["sma-ljud.js", "kotten.js", "app.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html"];
+const CACHE = 'marre-kullabacken-v9';
+const ASSETS = ["sma-ljud.js", "kotten.js", "kotten/hej-utan.svg", "app.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
