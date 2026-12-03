@@ -60,6 +60,8 @@
   .rostkredit { position:fixed; right:8px; bottom:6px; max-width:44vw; font:11px/1.35 "Trebuchet MS",Verdana,sans-serif;
     color:#4a3f39; opacity:.55; text-align:right; z-index:40; }
   .rostkredit a { color:inherit; }
+  /* röstkrediten är finstilt: den tar inga tryck från spelet och står till vänster om Lgr22-märket */
+  .rostkredit { right:84px; pointer-events:none; } .rostkredit a { pointer-events:auto; }
   @media (max-width:520px){ .rostkredit { font-size:10px; max-width:52vw; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
